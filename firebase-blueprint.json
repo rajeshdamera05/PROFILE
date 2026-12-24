@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "Portfolio": {
+      "title": "Portfolio",
+      "description": "Publicly readable portfolio content managed exclusively by the verified owner account.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the portfolio owner."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name shown in hero and navigation."
+        },
+        "initials": {
+          "type": "string",
+          "maxLength": 4,
+          "description": "Monogram initials for brand logo."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short professional headline."
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Public city/region location."
+        },
+        "availability": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Public job/internship availability label."
+        },
+        "profilePhoto": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Relative asset path or HTTPS URL for profile photo (never inline base64)."
+        },
+        "animatedTitles": {
+          "type": "array",
+          "description": "Bounded list of hero typing titles (max 12 strings)."
+        },
+        "aboutParagraphs": {
+          "type": "array",
+          "description": "Bounded list of about section paragraphs (max 10 strings)."
+        },
+        "careerObjective": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Career objective prose."
+        },
+        "social": {
+          "type": "object",
+          "description": "Public contact details and social links."
+        },
+        "education": {
+          "type": "object",
+          "description": "University degree, branch, status, and optional graduation year."
+        },
+        "technicalCategories": {
+          "type": "array",
+          "description": "Bounded list of technical skill categories (max 12)."
+        },
+        "softSkills": {
+          "type": "array",
+          "description": "Bounded list of soft skills (max 40)."
+        },
+        "projects": {
+          "type": "array",
+          "description": "Bounded list of featured projects (max 10)."
+        },
+        "internship": {
+          "type": "object",
+          "description": "Internship experience record."
+        },
+        "certificates": {
+          "type": "array",
+          "description": "Bounded list of certifications metadata (max 30)."
+        },
+        "awards": {
+          "type": "array",
+          "description": "Bounded list of awards metadata (max 20)."
+        },
+        "achievementHighlights": {
+          "type": "array",
+          "description": "Bounded list of achievement highlight items (max 20)."
+        },
+        "leadershipSummary": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Leadership overview paragraph."
+        },
+        "leadershipPillars": {
+          "type": "array",
+          "description": "Bounded list of leadership pillars (max 15)."
+        },
+        "eventGallery": {
+          "type": "array",
+          "description": "Bounded list of event photo items using asset paths or HTTPS URLs (max 40)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when portfolio document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last owner update."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "name",
+        "initials",
+        "tagline",
+        "location",
+        "availability",
+        "profilePhoto",
+        "animatedTitles",
+        "aboutParagraphs",
+        "careerObjective",
+        "social",
+        "education",
+        "technicalCategories",
+        "softSkills",
+        "projects",
+        "internship",
+        "certificates",
+        "awards",
+        "achievementHighlights",
+        "leadershipSummary",
+        "leadershipPillars",
+        "eventGallery",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portfolio/{docId}": {
+      "schema": { "$ref": "#/entities/Portfolio" },
+      "description": "Single public portfolio document ('public') readable by everyone and writable only by the verified owner account."
+    }
+  }
+}

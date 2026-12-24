@@ -1,0 +1,199 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'rajeshdamera05@gmail.com';
+    }
+
+    function isSafeImagePathOrUrl(val) {
+      return val is string
+        && val.size() <= 500
+        && !val.matches('^data:.*');
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidMapList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is map);
+    }
+
+    function isValidPortfolio(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'name',
+          'initials',
+          'tagline',
+          'location',
+          'availability',
+          'profilePhoto',
+          'animatedTitles',
+          'aboutParagraphs',
+          'careerObjective',
+          'social',
+          'education',
+          'technicalCategories',
+          'softSkills',
+          'projects',
+          'internship',
+          'certificates',
+          'awards',
+          'achievementHighlights',
+          'leadershipSummary',
+          'leadershipPillars',
+          'eventGallery',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'name',
+          'initials',
+          'tagline',
+          'location',
+          'availability',
+          'profilePhoto',
+          'animatedTitles',
+          'aboutParagraphs',
+          'careerObjective',
+          'social',
+          'education',
+          'technicalCategories',
+          'softSkills',
+          'projects',
+          'internship',
+          'certificates',
+          'awards',
+          'achievementHighlights',
+          'leadershipSummary',
+          'leadershipPillars',
+          'eventGallery',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 120
+        && data.initials is string && data.initials.size() > 0 && data.initials.size() <= 4
+        && data.tagline is string && data.tagline.size() <= 240
+        && data.location is string && data.location.size() <= 160
+        && data.availability is string && data.availability.size() <= 160
+        && isSafeImagePathOrUrl(data.profilePhoto)
+        && isValidStringList(data.animatedTitles, 12)
+        && isValidStringList(data.aboutParagraphs, 10)
+        && data.careerObjective is string && data.careerObjective.size() <= 2000
+        && data.social is map
+        && data.social.keys().hasOnly(['email', 'phone', 'linkedin', 'github', 'website'])
+        && data.social.email is string && data.social.email.size() <= 200
+        && data.social.phone is string && data.social.phone.size() <= 40
+        && data.social.linkedin is string && data.social.linkedin.size() <= 300
+        && data.social.github is string && data.social.github.size() <= 300
+        && data.social.website is string && data.social.website.size() <= 300
+        && data.education is map
+        && data.education.keys().hasOnly(['degree', 'branch', 'university', 'location', 'status', 'graduationYear', 'notes'])
+        && data.education.degree is string && data.education.degree.size() <= 80
+        && data.education.branch is string && data.education.branch.size() <= 160
+        && data.education.university is string && data.education.university.size() <= 200
+        && data.education.location is string && data.education.location.size() <= 160
+        && data.education.status is string && data.education.status.size() <= 80
+        && data.education.graduationYear is string && data.education.graduationYear.size() <= 20
+        && data.education.notes is string && data.education.notes.size() <= 400
+        && isValidMapList(data.technicalCategories, 12)
+        && isValidStringList(data.softSkills, 40)
+        && isValidMapList(data.projects, 10)
+        && data.internship is map
+        && data.internship.keys().hasOnly(['title', 'organization', 'type', 'duration', 'highlights'])
+        && data.internship.title is string && data.internship.title.size() <= 160
+        && data.internship.organization is string && data.internship.organization.size() <= 200
+        && data.internship.type is string && data.internship.type.size() <= 100
+        && data.internship.duration is string && data.internship.duration.size() <= 120
+        && isValidStringList(data.internship.highlights, 15)
+        && isValidMapList(data.certificates, 30)
+        && isValidMapList(data.awards, 20)
+        && isValidMapList(data.achievementHighlights, 20)
+        && data.leadershipSummary is string && data.leadershipSummary.size() <= 2000
+        && isValidMapList(data.leadershipPillars, 15)
+        && isValidMapList(data.eventGallery, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /portfolio/{docId} {
+      // Only the single public portfolio document is readable by visitors.
+      allow get: if isValidId(docId) && docId == 'public';
+      allow list: if false;
+
+      allow create: if isVerifiedOwner()
+        && isValidId(docId)
+        && docId == 'public'
+        && isValidPortfolio(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner()
+        && isValidId(docId)
+        && docId == 'public'
+        && isValidPortfolio(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'initials',
+          'tagline',
+          'location',
+          'availability',
+          'profilePhoto',
+          'animatedTitles',
+          'aboutParagraphs',
+          'careerObjective',
+          'social',
+          'education',
+          'technicalCategories',
+          'softSkills',
+          'projects',
+          'internship',
+          'certificates',
+          'awards',
+          'achievementHighlights',
+          'leadershipSummary',
+          'leadershipPillars',
+          'eventGallery',
+          'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedOwner()
+        && isValidId(docId)
+        && docId == 'public';
+    }
+  }
+}
